@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { PrismaClient } from '@prisma/client';
 
+// NOTIFICATION_REVIEW - urgent - do not create a second PrismaClient; import the existing instance from $prisma/client instead.
 const prisma = new PrismaClient();
 
 /**
@@ -31,12 +32,14 @@ export const authMiddleware = async (req: Request, res: Response, next: NextFunc
       });
     }
 
+    // NOTIFICATION_REVIEW - urgent - insecure authentication; use a session ID or JWT instead.
     const user = await prisma.user.findUnique({
       where: { id: userId },
       select: { id: true },
     });
 
     if (!user) {
+      // NOTIFICATION_REVIEW - low - return 401 Unauthorized for an invalid user ID.
       return res.status(404).json({
         error: 'Not Found',
         message: `User with ID ${userId} not found`,
@@ -48,6 +51,7 @@ export const authMiddleware = async (req: Request, res: Response, next: NextFunc
 
     next();
   } catch (error) {
+    // NOTIFICATION_REVIEW - low - call next(error) instead of returning an inline 500.
     console.error('Authentication middleware error:', error);
     return res.status(500).json({
       error: 'Internal Server Error',

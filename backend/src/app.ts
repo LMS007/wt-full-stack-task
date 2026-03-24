@@ -17,6 +17,8 @@ app.use(express.urlencoded({ extended: true }));
 app.use(methodOverride());
 
 // Enable CORS - Cross Origin Resource Sharing
+
+// NOTIFICATION_REVIEW - low - CORS is overly open here; restrict allowed origins and headers.
 app.use(cors({
   origin: true,
   credentials: true,

@@ -8,6 +8,7 @@ export type NotificationServiceSendParams = {
 
 export class NotificationService {
   async send(data: NotificationServiceSendParams) {
+    // NOTIFICATION_REVIEW - low - send() only persists the row; no Temporal or async delivery path is used.
     const MAX_RETRIES = 3;
     const RETRY_DELAY = 1000;
 

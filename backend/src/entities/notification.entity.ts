@@ -1,5 +1,6 @@
 import { BaseEntity } from './base.entity';
 
+// NOTIFICATION_REVIEW - low - this entity is stale and not used by the active notification flow.
 export type NotificationEntityData = {
   id: string;
   userId: string;
@@ -7,6 +8,7 @@ export type NotificationEntityData = {
   type: string;
   readAt: Date | null;
   createdAt: Date | string;
+  // NOTIFICATION_REVIEW - low - schema drift: Prisma Notification has no updatedAt field.
   updatedAt: Date | string;
 };
 

@@ -23,8 +23,10 @@ model User {
 
 model Notification {
   id        String    @id @default(cuid())
+  // NOTIFICATION_REVIEW - low - add an index for userId-based notification reads.
   userId    String
   message   String
+  // NOTIFICATION_REVIEW - low - type is a freeform string; validate or use an enum if the set is fixed.
   type      String
   readAt    DateTime?
   createdAt DateTime  @default(now())
@@ -38,6 +40,7 @@ model NotificationDigest {
   date       DateTime @default(now())
   summary    String   @db.Text
   highlights Json     // Array of strings with key highlights
+  // NOTIFICATION_REVIEW - low - status is a freeform string; validate or use an enum if the set is fixed.
   status     String   // 'success' | 'failed'
   error      String?  @db.Text
   createdAt  DateTime @default(now())
