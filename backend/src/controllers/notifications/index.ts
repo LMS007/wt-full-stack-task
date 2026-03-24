@@ -7,13 +7,18 @@ import { NotificationService } from '$services/notification.service';
 
 // DEPRECATED - use services in controllers instead of
 // direct/inline code executions of e.g. prisma calls
-export class NotificationsController {
-  private notificationQueries: NotificationQueries;
-  private notificationsService: NotificationService;
+export type NotificationsControllerParams = {
+  notificationsService?: NotificationService;
+  notificationQueries?: NotificationQueries;
+};
 
-  constructor() {
-    this.notificationQueries = new NotificationQueries();
-    this.notificationsService = new NotificationService();
+export class NotificationsController {
+  private readonly notificationQueries: NotificationQueries;
+  private readonly notificationsService: NotificationService;
+
+  constructor(params: NotificationsControllerParams = {}) {
+    this.notificationQueries = params.notificationQueries ?? new NotificationQueries();
+    this.notificationsService = params.notificationsService ?? new NotificationService();
   }
 
   /**
