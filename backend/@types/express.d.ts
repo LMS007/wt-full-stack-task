@@ -1,10 +1,12 @@
+import { Request } from 'express';
+
 declare global {
   namespace Express {
     interface User {
       id: string;
     }
 
-    export interface Request {
+    interface Request {
       /**
        * Authenticated user object
        *
@@ -16,11 +18,9 @@ declare global {
        */
       user?: User;
     }
-
-    export interface AuthenticatedRequest extends Request {
-      user: User;
-    }
   }
 }
 
-export {};
+export interface AuthenticatedRequest extends Request {
+  user: Express.User;
+}

@@ -11,6 +11,7 @@
     "baseUrl": ".",
     "paths": {
       "$root/*": ["./*"],
+      "$express": ["./@types/express"],
       "$envs": ["./envs"],
       "$envs/*": ["./envs/*"],
       "$services/*": ["./src/services/*"],

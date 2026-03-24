@@ -31,18 +31,15 @@ export class NotificationService {
     }
   }
 
-  async markAsRead(notificationId: string) {
-    const notification = await prisma.notification.findUnique({
-      where: { id: notificationId },
-    });
-
-    if (!notification) {
-      throw new Error('Notification not found');
-    }
-
-    return prisma.notification.update({
-      where: { id: notificationId },
+  async markAsRead(notificationIds: string[], userId: string) {
+    const result = await prisma.notification.updateMany({
+      where: { 
+        id: { in: notificationIds },
+        userId,
+        readAt: null, // only mark as read if not already read
+      },
       data: { readAt: new Date() },
     });
+    return result.count;
   }
 }

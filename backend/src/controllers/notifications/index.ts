@@ -1,24 +1,29 @@
-import { Request, Response, NextFunction } from 'express';
+import { Response, NextFunction } from 'express';
 import { prisma } from '$prisma/client';
 import { NotificationQueries } from '$queries/notification.queries';
+import { ValidationError } from '$root/src/utils/errors';
+import type { AuthenticatedRequest } from '$express';
+import { NotificationService } from '$services/notification.service';
 
 // DEPRECATED - use services in controllers instead of
 // direct/inline code executions of e.g. prisma calls
 export class NotificationsController {
   private notificationQueries: NotificationQueries;
+  private notificationsService: NotificationService;
 
   constructor() {
     this.notificationQueries = new NotificationQueries();
+    this.notificationsService = new NotificationService();
   }
 
   /**
    * POST /api/notifications
    */
-  async create(req: Request, res: Response, next: NextFunction): Promise<void> {
+  async create(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
     try {
       const notification = await prisma.notification.create({
         data: {
-          userId: req.user!.id,
+          userId: req.user.id,
           message: req.body.message,
           type: req.body.type,
         },
@@ -34,9 +39,9 @@ export class NotificationsController {
    * GET /api/notifications
    * Get all notifications for authenticated user
    */
-  async getForUser(req: Request, res: Response, next: NextFunction): Promise<void> {
+  async getForUser(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
     try {
-      const notifications = await this.notificationQueries.getNotificationsForUser(req.user!.id);
+      const notifications = await this.notificationQueries.getNotificationsForUser(req.user.id);
       res.json(notifications);
     } catch (error) {
       next(error);
@@ -47,14 +52,34 @@ export class NotificationsController {
    * GET /api/notifications/unread-count
    * Get unread notification count for authenticated user
    */
-  async getUnreadCount(req: Request, res: Response, next: NextFunction): Promise<void> {
+  async getUnreadCount(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
     try {
       const count = await prisma.notification.count({
         where: {
-          userId: req.user!.id,
+          userId: req.user.id,
           readAt: null,
         },
       });
+      res.json({ count });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  /**
+   * PATCH /api/notifications/read
+   * Mark notifications as read
+   */
+  async markAsRead(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
+    try {
+      // ensure ids is an array of strings
+      if (!Array.isArray(req.body.ids)) {
+        throw new ValidationError('ids must be an array');
+      }
+      // only use the ids that are strings
+      const filteredIds = (req.body.ids as unknown[]).filter((id): id is string => typeof id === 'string');
+
+      const count = await this.notificationsService.markAsRead(filteredIds, req.user.id);
       res.json({ count });
     } catch (error) {
       next(error);
